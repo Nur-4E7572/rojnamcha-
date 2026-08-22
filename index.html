@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>রোজনামচা — আমার দিনলিপি</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Tiro+Bangla:ital@0;1&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green-deep:#046A38;
+    --green-tint:#EAF4EE;
+    --red:#DA291C;
+    --red-soft:#FDECEA;
+    --ivory:#FAF9F6;
+    --ink:#1B1B18;
+    --ink-soft:#5B5B54;
+    --line:#DDE4DD;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ivory);
+    color:var(--ink);
+    font-family:'Hind Siliguri', sans-serif;
+    line-height:1.7;
+  }
+  h1,h2,h3{margin:0;}
+  button{font-family:inherit;}
+
+  /* ---- header ---- */
+  header{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    gap:12px; padding:14px 6vw;
+    border-bottom:1px solid rgba(255,255,255,0.5);
+    position:sticky; top:0; z-index:30;
+    background:rgba(250,249,246,0.72);
+    backdrop-filter:blur(16px) saturate(160%);
+    -webkit-backdrop-filter:blur(16px) saturate(160%);
+    box-shadow:0 4px 20px rgba(27,27,24,0.05);
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-family:'Baloo Da 2',cursive; font-weight:700; font-size:1.5rem; color:var(--ink); flex-shrink:0;}
+  .brand .dot{width:13px;height:13px;border-radius:50%;background:var(--red); box-shadow:0 0 0 4px var(--green-tint);}
+  .header-actions{display:flex; align-items:center; gap:8px; flex-shrink:0;}
+
+  /* ---- liquid-glass icon buttons (home / search / menu) ---- */
+  .glass-btn{
+    background:rgba(255,255,255,0.45);
+    border:1px solid rgba(255,255,255,0.7);
+    backdrop-filter:blur(10px) saturate(160%);
+    -webkit-backdrop-filter:blur(10px) saturate(160%);
+    box-shadow:0 3px 10px rgba(27,27,24,0.06), inset 0 1px 0 rgba(255,255,255,0.9);
+  }
+  .home-btn{
+    width:40px; height:40px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:background .18s, box-shadow .18s; padding:0;
+  }
+  .home-btn:hover, .home-btn:focus-visible{background:var(--green-deep); border-color:var(--green-deep);}
+  .home-icon{
+    position:relative; width:13px; height:10px; margin-top:5px;
+    border:2px solid var(--green-deep); border-top:none; box-sizing:content-box;
+    transition:border-color .18s;
+  }
+  .home-icon::before{
+    content:''; position:absolute; left:-4px; top:-10px;
+    width:0; height:0;
+    border-left:9.5px solid transparent; border-right:9.5px solid transparent;
+    border-bottom:9px solid var(--green-deep);
+    transition:border-bottom-color .18s;
+  }
+  .home-btn:hover .home-icon, .home-btn:focus-visible .home-icon{border-color:#fff;}
+  .home-btn:hover .home-icon::before, .home-btn:focus-visible .home-icon::before{border-bottom-color:#fff;}
+
+  /* search icon that expands into a pill on click, liquid-glass style */
+  .search-wrap{
+    display:flex; align-items:center; height:40px; border-radius:999px;
+    width:40px; overflow:hidden; flex-shrink:0;
+    transition:width .38s cubic-bezier(.4,0,.2,1), background .25s;
+  }
+  .search-wrap.open{
+    width:min(64vw, 300px);
+    background:rgba(255,255,255,0.65);
+  }
+  .search-icon-btn{
+    width:40px; height:40px; flex-shrink:0; border:none; background:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:1rem; color:var(--ink-soft);
+    border-radius:50%;
+  }
+  .search-wrap input{
+    flex:1; min-width:0; border:none; outline:none; background:transparent;
+    font-family:inherit; font-size:0.9rem; color:var(--ink); padding:0;
+    opacity:0; transition:opacity .2s .12s;
+  }
+  .search-wrap.open input{opacity:1;}
+  .search-clear{
+    width:0; opacity:0; overflow:hidden; flex-shrink:0; margin-right:0;
+    border:none; background:none; color:var(--ink-soft); cursor:pointer; font-size:0.68rem;
+    display:flex; align-items:center; justify-content:center;
+    transition:width .2s, opacity .2s, margin-right .2s;
+  }
+  .search-wrap.open .search-clear.show{width:26px; opacity:1; margin-right:6px;}
+  .search-clear:hover{color:var(--red);}
+  .search-status{max-width:960px; margin:0 auto 16px; font-size:0.85rem; color:var(--ink-soft); text-align:center;}
+
+  section{padding:0 6vw;}
+  #feed-section{padding-top:30px;}
+  .feed-heading{font-family:'Tiro Bangla',serif; font-size:1.4rem; text-align:center; margin:0 0 22px;}
+  input[type=text], input[type=password], textarea, select{
+    width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:9px;
+    font-family:inherit; font-size:0.97rem; background:var(--ivory);
+  }
+  textarea{resize:vertical; min-height:120px;}
+  input:focus, textarea:focus, select:focus{outline:2px solid var(--green-deep); outline-offset:1px; border-color:var(--green-deep);}
+
+  .row2{display:grid; grid-template-columns:1fr 200px; gap:16px;}
+
+  .img-upload{
+    border:2px dashed var(--line); border-radius:10px; padding:14px;
+    display:flex; align-items:center; gap:14px; cursor:pointer; background:var(--ivory);
+  }
+  .img-upload:hover{border-color:var(--green-deep);}
+  .img-upload span{font-size:0.88rem; color:var(--ink-soft);}
+  .img-upload input{display:none;}
+  #img-preview-wrap{margin-top:12px; display:none; position:relative; width:fit-content;}
+  #img-preview{max-height:160px; border-radius:10px; display:block;}
+  #img-remove{
+    position:absolute; top:-8px; right:-8px; width:26px; height:26px; border-radius:50%;
+    background:var(--red); color:#fff; border:2px solid #fff; cursor:pointer; font-size:0.85rem; line-height:1;
+  }
+
+  .composer-actions{display:flex; gap:12px; margin-top:20px;}
+  .btn{
+    padding:12px 22px; border-radius:9px; border:none; font-weight:700; font-size:0.95rem;
+    cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:.15s;
+  }
+  .btn-primary{background:var(--red); color:#fff;}
+  .btn-primary:hover{background:#b91f14;}
+  .btn-primary:disabled{background:#e9a39c; cursor:not-allowed;}
+  .btn-ghost{background:transparent; color:var(--ink-soft); border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--ink-soft);}
+  button:focus-visible{outline:3px solid var(--green-deep); outline-offset:2px;}
+
+  .stats-bar{
+    max-width:720px; margin:0 auto;
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+  }
+  .stat{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 14px; text-align:center;
+    border-top:3px solid var(--green-deep); transition:.15s;
+  }
+  .stat:hover{transform:translateY(-2px); box-shadow:0 8px 18px rgba(4,106,56,0.08);}
+  .stat-num{display:block; font-family:'Tiro Bangla',serif; font-size:1.6rem; font-weight:700; color:var(--green-deep);}
+  .stat-label{font-size:0.78rem; color:var(--ink-soft);}
+
+  .dropdown-label{padding:10px 16px 4px; font-size:0.72rem; color:var(--ink-soft); text-align:right; letter-spacing:.02em;}
+  #filter-row button.active{color:var(--green-deep); font-weight:700;}
+  .dropdown .count{opacity:0.7; font-size:0.85em;}
+
+  /* category colors, used on post cards */
+  .cat-0{background:#EAF4EE; color:#046A38;}
+  .cat-1{background:#E9F1FA; color:#1D5C99;}
+  .cat-2{background:#FBEBE3; color:#B5501E;}
+  .cat-3{background:#F1E9F7; color:#6E3D99;}
+  .cat-4{background:#E4F6F4; color:#157A72;}
+  .cat-5{background:#FBF3DC; color:#9C7A0A;}
+  .cat-6{background:#FDECEA; color:#C23B2E;}
+  .cat-7{background:#EEF1E4; color:#5C6B2E;}
+
+  /* ---- card grid : image + title only ---- */
+  .card-grid{
+    max-width:960px; margin:0 auto; display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:20px;
+  }
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden;
+    cursor:pointer; transition:.18s; text-align:left;
+  }
+  .card:hover{border-color:var(--green-deep); box-shadow:0 10px 24px rgba(4,106,56,0.12); transform:translateY(-2px);}
+  .card{animation:cardIn .35s ease both;}
+  .card-img{width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:var(--green-tint);}
+  .card-img.placeholder{
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg, var(--green-tint), #fff);
+    color:var(--green-deep); font-family:'Baloo Da 2',cursive; font-size:1.15rem;
+  }
+  .card-body{padding:14px 16px 16px;}
+  .card .cat{font-size:0.72rem; font-weight:700; padding:2px 10px; border-radius:999px; display:inline-block; margin-bottom:8px;}
+  .card h3{font-family:'Tiro Bangla',serif; font-size:1.08rem; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+
+  .load-more-wrap{text-align:center; margin:28px auto 60px;}
+  .page-info{font-size:0.82rem; color:var(--ink-soft); margin-bottom:8px;}
+
+  .text-btn{
+    background:none; border:none; color:var(--green-deep); font-weight:700; font-size:0.94rem;
+    cursor:pointer; padding:8px 4px; display:inline-flex; align-items:center; gap:6px;
+    border-bottom:2px solid transparent;
+  }
+  .text-btn:hover{border-bottom-color:var(--green-deep);}
+
+  .empty{text-align:center; color:var(--ink-soft); padding:50px 20px; border:1px dashed var(--line); border-radius:14px; max-width:720px; margin:0 auto;}
+
+  /* ---- detail modal (full post) ---- */
+  .detail-modal{
+    background:#fff; border-radius:18px; max-width:560px; width:100%;
+    max-height:88vh; overflow-y:auto;
+  }
+  .detail-img{width:100%; max-height:280px; object-fit:cover; display:block;}
+  .detail-img.placeholder{
+    height:180px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg, var(--green-tint), #fff);
+    color:var(--green-deep); font-family:'Baloo Da 2',cursive; font-size:1.3rem;
+  }
+  .detail-body{padding:24px 26px 28px;}
+  .detail-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .detail-meta{display:flex; gap:10px; align-items:center; font-size:0.78rem; color:var(--ink-soft); margin-bottom:8px;}
+  .detail-meta .cat{font-weight:700; padding:2px 11px; border-radius:999px;}
+  .detail-body h3{font-family:'Tiro Bangla',serif; font-size:1.5rem; margin-bottom:12px;}
+  .detail-body p.content{color:var(--ink-soft); white-space:pre-wrap;}
+  .detail-footer{display:flex; align-items:center; gap:18px; margin-top:18px; padding-top:16px; border-top:1px solid var(--line);}
+  .like-btn{
+    background:none; border:none; cursor:pointer; display:flex; align-items:center; gap:6px;
+    color:var(--ink-soft); font-size:0.9rem;
+  }
+  .like-btn.liked{color:var(--red); font-weight:600;}
+  .like-btn:hover{color:var(--red);}
+
+  /* three-dot menu (inside detail modal) */
+  .menu-wrap{position:relative; flex-shrink:0;}
+  .dots-btn{
+    background:none; border:none; cursor:pointer; font-size:1.2rem; color:var(--ink-soft);
+    width:34px; height:34px; border-radius:50%; line-height:1; transition:background .18s, color .18s;
+  }
+  .dots-btn:hover{background:var(--green-tint); color:var(--green-deep);}
+  header .dots-btn{width:40px; height:40px;}
+  .dropdown{
+    display:none; position:absolute; right:0; top:44px;
+    background:rgba(255,255,255,0.7);
+    backdrop-filter:blur(18px) saturate(180%);
+    -webkit-backdrop-filter:blur(18px) saturate(180%);
+    border:1px solid rgba(255,255,255,0.6); border-radius:14px; min-width:190px; z-index:20;
+    box-shadow:0 12px 32px rgba(27,27,24,0.14); overflow:hidden;
+  }
+  .dropdown.wide-dropdown{min-width:230px; max-width:280px; max-height:70vh; overflow-y:auto;}
+  .dropdown.open{display:block;}
+  .dropdown button{
+    width:100%; text-align:right; padding:11px 16px; background:none; border:none;
+    cursor:pointer; font-size:0.9rem; color:var(--ink); display:flex; gap:8px; align-items:center; justify-content:flex-end;
+  }
+  .dropdown button:hover{background:rgba(255,255,255,0.6);}
+  .dropdown button.danger{color:var(--red);}
+  .dropdown hr{border:none; border-top:1px solid var(--line); margin:0;}
+
+  /* ---- modal (report/delete) ---- */
+  .overlay{
+    display:none; position:fixed; inset:0; background:rgba(20,20,18,0.4);
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+    align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:rgba(255,255,255,0.78);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border:1px solid rgba(255,255,255,0.7);
+    border-radius:18px; padding:28px; max-width:420px; width:100%;
+    box-shadow:0 20px 50px rgba(27,27,24,0.16);
+  }
+  .modal h3{font-family:'Tiro Bangla',serif; font-size:1.2rem; margin-bottom:10px;}
+  .modal p{color:var(--ink-soft); font-size:0.92rem; margin-bottom:16px;}
+  .modal .modal-actions{display:flex; gap:10px; margin-top:18px; justify-content:flex-end;}
+  .warn-box{background:var(--red-soft); border:1px solid #F3C7C1; color:#8f2016; padding:10px 14px; border-radius:9px; font-size:0.85rem; margin-bottom:14px;}
+
+  /* composer, shown as an overlay modal reached via the ⋮ menu */
+  .composer-modal{max-width:640px; max-height:90vh; overflow-y:auto;}
+
+  #dashboard-section{padding-bottom:70px;}
+
+  /* ---- toast ---- */
+  #toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:rgba(27,27,24,0.72);
+    backdrop-filter:blur(12px) saturate(160%);
+    -webkit-backdrop-filter:blur(12px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.15);
+    color:#fff; padding:12px 22px; border-radius:999px;
+    font-size:0.88rem; opacity:0; pointer-events:none; transition:.25s; z-index:200;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  footer{padding:26px 6vw; background:var(--green-deep); color:#DCEEE1; text-align:center; font-size:0.85rem;}
+
+  @keyframes cardIn{
+    from{opacity:0; transform:translateY(8px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .card{animation:none;}
+    .stat, .card, .home-btn, .home-icon, .home-icon::before, .search-wrap, .search-wrap input, .search-clear{transition:none;}
+  }
+
+  @media(max-width:640px){
+    .row2{grid-template-columns:1fr;}
+    .stats-bar{grid-template-columns:repeat(3,1fr); gap:8px;}
+    .stat{padding:12px 8px;}
+    .stat-num{font-size:1.25rem;}
+    .card-grid{grid-template-columns:repeat(2,1fr); gap:12px;}
+    .card h3{font-size:0.95rem;}
+    .home-btn{width:36px; height:36px;}
+    .search-wrap{width:36px; height:36px;}
+    .search-icon-btn{width:36px; height:36px;}
+    header{padding:12px 5vw;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="dot"></span>রোজনামচা</div>
+  <div class="header-actions">
+    <button class="home-btn glass-btn" id="home-btn" aria-label="হোমে ফিরুন" title="হোমে ফিরুন">
+      <span class="home-icon" aria-hidden="true"></span>
+    </button>
+    <div class="search-wrap glass-btn" id="search-wrap">
+      <button class="search-icon-btn" id="search-toggle" aria-label="খুঁজুন" title="খুঁজুন">🔍</button>
+      <input id="search-input" type="text" placeholder="শিরোনাম বা লেখা খুঁজুন..." aria-label="শিরোনাম বা লেখা খুঁজুন">
+      <button class="search-clear" id="search-clear" type="button" aria-label="খোঁজ মুছুন">✕</button>
+    </div>
+    <div class="menu-wrap">
+      <button class="dots-btn glass-btn" id="header-dots" aria-haspopup="true" aria-label="মেনু">⋮</button>
+      <div class="dropdown wide-dropdown" id="header-dropdown">
+        <button data-act="post">✍️ পোস্ট করুন</button>
+        <button data-act="popular" id="popular-item">⭐ জনপ্রিয় লেখা</button>
+        <hr>
+        <div class="dropdown-label">বিভাগ অনুযায়ী দেখুন</div>
+        <div id="filter-row"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="feed-section">
+  <h2 class="feed-heading">প্রকাশিত লেখা সমূহ</h2>
+  <div class="search-status" id="search-status"></div>
+  <div id="feed" class="card-grid"></div>
+  <div class="load-more-wrap" id="load-more-wrap" style="display:none;">
+    <div class="page-info" id="page-info"></div>
+    <button class="text-btn" id="load-more-btn">আরও দেখুন ↓</button>
+  </div>
+</section>
+
+<section id="dashboard-section">
+  <h2 class="feed-heading">ড্যাশবোর্ড</h2>
+  <div class="stats-bar" id="stats-bar"></div>
+</section>
+
+<footer>© <span id="year"></span> রোজনামচা — আপনার লেখা এই ব্রাউজারে নিরাপদে সংরক্ষিত থাকে।</footer>
+
+<!-- composer modal: reached via ⋮ menu → পোস্ট করুন -->
+<div id="composer-overlay" class="overlay">
+  <div class="modal composer-modal">
+    <h3 id="composer-title">আজ কী লিখবেন?</h3>
+
+    <label for="p-title">শিরোনাম</label>
+    <input id="p-title" type="text" placeholder="লেখার শিরোনাম দিন">
+
+    <div class="row2">
+      <div>
+        <label for="p-content">লেখা</label>
+        <textarea id="p-content" placeholder="আপনার দিনলিপি লিখে যান..."></textarea>
+      </div>
+      <div>
+        <label>বিভাগ</label>
+        <select id="p-category"></select>
+      </div>
+    </div>
+
+    <label>ছবি (ঐচ্ছিক)</label>
+    <label class="img-upload">
+      <span>📷 ছবি আপলোড করুন — কার্ডে থাম্বনেইল হিসেবে দেখাবে</span>
+      <input id="p-image" type="file" accept="image/*">
+    </label>
+    <div id="img-preview-wrap">
+      <img id="img-preview" alt="preview">
+      <button id="img-remove" type="button" title="ছবি সরান">✕</button>
+    </div>
+
+    <div class="composer-actions">
+      <button id="publish-btn" class="btn btn-primary">পাবলিশ করুন</button>
+      <button id="cancel-btn" class="btn btn-ghost">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<!-- detail modal: full post, options live here -->
+<div id="detail-overlay" class="overlay">
+  <div class="detail-modal" id="detail-modal"></div>
+</div>
+
+<!-- report modal -->
+<div id="report-overlay" class="overlay">
+  <div class="modal">
+    <h3>রিপোর্ট জানান</h3>
+    <p>এই লেখাটি নিয়ে আপনার মন্তব্য লিখুন। "মেইল পাঠান" চাপলে আপনার মেইল অ্যাপ খুলবে।</p>
+    <label for="report-text">আপনার মন্তব্য</label>
+    <textarea id="report-text" placeholder="কী সমস্যা মনে হয়েছে লিখুন..."></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeOverlay('report-overlay')">বাতিল</button>
+      <button class="btn btn-primary" id="report-send-btn">মেইল পাঠান</button>
+    </div>
+  </div>
+</div>
+
+<!-- delete modal -->
+<div id="delete-overlay" class="overlay">
+  <div class="modal">
+    <h3>পোস্ট মুছে ফেলুন</h3>
+    <div class="warn-box">এই কাজটি ফেরানো যাবে না। মুছে ফেলতে আপনার গোপন কোডটি লিখুন।</div>
+    <label for="delete-confirm">গোপন কোড</label>
+    <input id="delete-confirm" type="password" placeholder="গোপন কোড লিখুন" autocomplete="off">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeOverlay('delete-overlay')">বাতিল</button>
+      <button class="btn btn-primary" id="delete-confirm-btn" disabled>নিশ্চিত করে মুছুন</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ---- categories (single source of truth for select, chips & colors) ----
+  const categories = ['দিনলিপি','প্রবন্ধ','গল্প','কবিতা','ভ্রমণ','চিঠি','স্মৃতিচারণ','উপলব্ধি'];
+  function catClass(cat){
+    const i = categories.indexOf(cat);
+    return 'cat-' + (i === -1 ? 0 : i % 8);
+  }
+
+  // ---- persistence ----
+  const STORAGE_KEY = 'rojnamcha_posts_v2';
+  const NEXTID_KEY = 'rojnamcha_nextid_v2';
+  const DELETE_CODE = 'mdjihad'; // only you should know this — see note in chat
+
+  function defaultPosts(){
+    return [
+      {
+        id:1, title:"আজকের অনুভূতি", category:"দিনলিপি",
+        content:"সকালটা শুরু হলো এক কাপ চা আর জানালার পাশে কিছুক্ষণ চুপচাপ বসে থাকা দিয়ে। মনে হলো, ব্যস্ত দিনগুলোর মাঝে এই ছোট্ট নীরবতাটুকুই সবচেয়ে বড় সম্পদ।",
+        image:"https://images.unsplash.com/photo-1689023542268-fc743293acc8?auto=format&fit=crop&w=900&q=70",
+        date:"২০ আগস্ট, ২০২৬", likes:3, liked:false
+      },
+      {
+        id:2, title:"শেষ বিকেলের আলো", category:"গল্প",
+        content:"রহিম চাচা প্রতিদিন বিকেলে নদীর ধারে বসে থাকতেন। কেউ জানত না তিনি কী খুঁজতেন — হয়তো হারানো কোনো স্মৃতি, হয়তো শুধুই নীরবতা।",
+        image:"https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=900&q=70",
+        date:"১৮ আগস্ট, ২০২৬", likes:7, liked:false
+      },
+      {
+        id:3, title:"বর্ষার কবিতা", category:"কবিতা",
+        content:"টিনের চালে বৃষ্টির শব্দ, জানালার কাচে জলের রেখা — এমন এক বিকেলে পুরনো খাতাটা খুলে বসি, শব্দেরা নিজে থেকেই সাজতে থাকে।",
+        image:"https://images.unsplash.com/photo-1697318921451-339f08991d05?auto=format&fit=crop&w=900&q=70",
+        date:"১৫ আগস্ট, ২০২৬", likes:5, liked:false
+      },
+      {
+        id:4, title:"সুন্দরবনের পথে", category:"ভ্রমণ",
+        content:"ভোরের কুয়াশা কাটতেই নদীর বুকে ছোট্ট নৌকাটা এগিয়ে চলল। দুই পাশে ম্যানগ্রোভ বন, দূরে কোথাও পাখির ডাক — এই যাত্রা আমি কখনো ভুলব না।",
+        image:"https://images.unsplash.com/photo-1722331804211-af4859bb7a9c?auto=format&fit=crop&w=900&q=70",
+        date:"১২ আগস্ট, ২০২৬", likes:9, liked:false
+      },
+      {
+        id:5, title:"দাদুর চিঠি", category:"চিঠি",
+        content:"আলমারির তাক থেকে পুরনো একটা খাম বেরিয়ে এলো — দাদুর হাতে লেখা চিঠি, হলুদ হয়ে যাওয়া কাগজে এখনও কালির গন্ধ লেগে আছে।",
+        image:"https://images.unsplash.com/photo-1566125882500-87e10f726cdc?auto=format&fit=crop&w=900&q=70",
+        date:"১০ আগস্ট, ২০২৬", likes:6, liked:false
+      },
+      {
+        id:6, title:"শৈশবের সেই দুপুর", category:"স্মৃতিচারণ",
+        content:"স্কুল ছুটির পর মাঠে ছোটাছুটি, আম গাছের নিচে বসে বন্ধুদের গল্প, মায়ের ডাক শুনে বাড়ি ফেরা — সেই দুপুরগুলো এখন শুধুই স্মৃতি।",
+        image:"https://images.unsplash.com/photo-1628229200053-53b768c4d37b?auto=format&fit=crop&w=900&q=70",
+        date:"৮ আগস্ট, ২০২৬", likes:4, liked:false
+      }
+    ];
+  }
+
+  function loadPosts(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return defaultPosts();
+  }
+  let posts = loadPosts();
+  let nextId = parseInt(localStorage.getItem(NEXTID_KEY)) || (Math.max(0,...posts.map(p=>p.id))+1);
+  function savePosts(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    localStorage.setItem(NEXTID_KEY, String(nextId));
+  }
+
+  let editingId = null;
+  let activeMenuId = null;
+  let pendingActionId = null;
+  let uploadedImage = null;
+  let currentFilter = 'all';
+  let searchQuery = '';
+  let sortByPopular = false;
+  let visibleCount = 7;
+  const PAGE_SIZE = 7;
+
+  const feedEl = document.getElementById('feed');
+  const titleEl = document.getElementById('p-title');
+  const contentEl = document.getElementById('p-content');
+  const categoryEl = document.getElementById('p-category');
+  const imgInput = document.getElementById('p-image');
+  const imgPreviewWrap = document.getElementById('img-preview-wrap');
+  const imgPreview = document.getElementById('img-preview');
+
+  // populate category select
+  categoryEl.innerHTML = categories.map(c=>`<option>${c}</option>`).join('');
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ---- header ⋮ menu: post / popular sort / dashboard ----
+  document.getElementById('header-dots').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    document.getElementById('header-dropdown').classList.toggle('open');
+  });
+  document.getElementById('header-dropdown').querySelectorAll(':scope > button').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      document.getElementById('header-dropdown').classList.remove('open');
+      const act = btn.dataset.act;
+      if(act==='post') openComposer();
+      if(act==='popular') togglePopular();
+    });
+  });
+  function togglePopular(){
+    sortByPopular = !sortByPopular;
+    document.getElementById('popular-item').innerHTML = sortByPopular ? '⭐ জনপ্রিয় লেখা ✓' : '⭐ জনপ্রিয় লেখা';
+    visibleCount = PAGE_SIZE;
+    render();
+    showToast(sortByPopular ? 'জনপ্রিয় লেখা অনুযায়ী সাজানো হয়েছে' : 'সাজানো বাতিল হয়েছে');
+  }
+  function openComposer(){
+    if(editingId === null){
+      resetComposer();
+      document.getElementById('composer-title').textContent = 'আজ কী লিখবেন?';
+    }
+    openOverlay('composer-overlay');
+  }
+
+  // ---- search: a small icon that expands into a pill on click (CSS width
+  // transition), live search-as-you-type with a short debounce, and a
+  // clear (✕) button ----
+  const searchWrapEl = document.getElementById('search-wrap');
+  const searchToggleEl = document.getElementById('search-toggle');
+  const searchInputEl = document.getElementById('search-input');
+  const searchClearEl = document.getElementById('search-clear');
+  let searchDebounceTimer;
+
+  function runSearch(){
+    searchQuery = searchInputEl.value.trim().toLowerCase();
+    searchClearEl.classList.toggle('show', searchQuery.length > 0);
+    visibleCount = PAGE_SIZE;
+    render();
+  }
+  function openSearch(){
+    searchWrapEl.classList.add('open');
+    setTimeout(()=>searchInputEl.focus(), 80);
+  }
+  function closeSearchIfEmpty(){
+    if(!searchInputEl.value.trim()) searchWrapEl.classList.remove('open');
+  }
+  searchToggleEl.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    if(!searchWrapEl.classList.contains('open')) openSearch();
+    else searchInputEl.focus();
+  });
+  searchInputEl.addEventListener('input', ()=>{
+    searchClearEl.classList.toggle('show', searchInputEl.value.trim().length > 0);
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(runSearch, 220);
+  });
+  searchInputEl.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){ clearTimeout(searchDebounceTimer); runSearch(); }
+    if(e.key === 'Escape'){
+      searchInputEl.value=''; clearTimeout(searchDebounceTimer); runSearch();
+      searchInputEl.blur(); closeSearchIfEmpty();
+    }
+  });
+  searchClearEl.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    searchInputEl.value = '';
+    clearTimeout(searchDebounceTimer);
+    runSearch();
+    searchInputEl.focus();
+  });
+
+  // ---- home button: resets search/filter/sort and scrolls back to the top ----
+  document.getElementById('home-btn').addEventListener('click', ()=>{
+    currentFilter = 'all';
+    searchInputEl.value = '';
+    searchQuery = '';
+    searchClearEl.classList.remove('show');
+    searchWrapEl.classList.remove('open');
+    if(sortByPopular){
+      sortByPopular = false;
+      document.getElementById('popular-item').innerHTML = '⭐ জনপ্রিয় লেখা';
+    }
+    visibleCount = PAGE_SIZE;
+    document.getElementById('header-dropdown').classList.remove('open');
+    render();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  imgInput.addEventListener('change', ()=>{
+    const file = imgInput.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e=>{
+      uploadedImage = e.target.result;
+      imgPreview.src = uploadedImage;
+      imgPreviewWrap.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('img-remove').addEventListener('click', ()=>{
+    uploadedImage = null;
+    imgInput.value = '';
+    imgPreviewWrap.style.display = 'none';
+  });
+
+  function resetComposer(){
+    titleEl.value=''; contentEl.value=''; categoryEl.value=categories[0];
+    uploadedImage=null; imgInput.value=''; imgPreviewWrap.style.display='none';
+    editingId = null;
+    document.getElementById('publish-btn').textContent = 'পাবলিশ করুন';
+  }
+  document.getElementById('cancel-btn').addEventListener('click', ()=>{
+    resetComposer();
+    closeOverlay('composer-overlay');
+  });
+
+  document.getElementById('publish-btn').addEventListener('click', ()=>{
+    const title = titleEl.value.trim();
+    const content = contentEl.value.trim();
+    if(!title || !content){ showToast('শিরোনাম ও লেখা দুটোই দিন'); return; }
+
+    if(editingId !== null){
+      const p = posts.find(x=>x.id===editingId);
+      p.title = title; p.content = content; p.category = categoryEl.value; p.image = uploadedImage || p.image;
+      showToast('পোস্ট আপডেট হয়েছে');
+    } else {
+      const today = new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'});
+      posts.unshift({id:nextId++, title, category:categoryEl.value, content, image:uploadedImage, date:today, likes:0, liked:false});
+      showToast('পোস্ট প্রকাশিত হয়েছে');
+    }
+    savePosts();
+    resetComposer();
+    closeOverlay('composer-overlay');
+    visibleCount = PAGE_SIZE;
+    render();
+  });
+
+  function renderStats(){
+    const totalLikes = posts.reduce((s,p)=>s+p.likes,0);
+    const usedCats = new Set(posts.map(p=>p.category)).size;
+    document.getElementById('stats-bar').innerHTML = `
+      <div class="stat"><span class="stat-num">${posts.length}</span><span class="stat-label">মোট লেখা</span></div>
+      <div class="stat"><span class="stat-num">${totalLikes}</span><span class="stat-label">মোট ভালোলাগা</span></div>
+      <div class="stat"><span class="stat-num">${usedCats}</span><span class="stat-label">বিভাগ ব্যবহৃত</span></div>
+    `;
+  }
+
+  function renderFilters(){
+    const counts = {};
+    posts.forEach(p=>{ counts[p.category] = (counts[p.category]||0)+1; });
+    const usedCats = categories.filter(c=>counts[c]);
+    let html = `<button class="${currentFilter==='all'?'active':''}" data-filter="all">সব <span class="count">${posts.length}</span></button>`;
+    usedCats.forEach(c=>{
+      html += `<button class="${currentFilter===c?'active':''}" data-filter="${c}">${c} <span class="count">${counts[c]}</span></button>`;
+    });
+    document.getElementById('filter-row').innerHTML = html;
+    document.querySelectorAll('#filter-row button').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        currentFilter = btn.dataset.filter;
+        visibleCount = PAGE_SIZE;
+        document.getElementById('header-dropdown').classList.remove('open');
+        render();
+      });
+    });
+  }
+
+  function getFilteredPosts(){
+    let list = currentFilter==='all' ? posts.slice() : posts.filter(p=>p.category===currentFilter);
+    if(searchQuery){
+      list = list.filter(p=> p.title.toLowerCase().includes(searchQuery) || p.content.toLowerCase().includes(searchQuery));
+    }
+    if(sortByPopular){
+      list = list.slice().sort((a,b)=> b.likes - a.likes);
+    }
+    return list;
+  }
+
+  function render(){
+    renderStats();
+    renderFilters();
+    const all = getFilteredPosts();
+    const visible = all.slice(0, visibleCount);
+
+    const statusEl = document.getElementById('search-status');
+    if(searchQuery){
+      statusEl.textContent = `"${document.getElementById('search-input').value.trim()}" এর জন্য ${all.length} টি ফলাফল পাওয়া গেছে`;
+      statusEl.style.display = 'block';
+    } else {
+      statusEl.textContent = '';
+      statusEl.style.display = 'none';
+    }
+
+    feedEl.innerHTML = '';
+    if(all.length===0){
+      feedEl.innerHTML = posts.length===0
+        ? '<div class="empty">এখনো কোনো লেখা প্রকাশিত হয়নি। উপরের বক্স থেকে লিখুন।</div>'
+        : '<div class="empty">এই খোঁজে কোনো লেখা পাওয়া যায়নি।</div>';
+      document.getElementById('load-more-wrap').style.display = 'none';
+      return;
+    }
+    visible.forEach(p=>{
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.tabIndex = 0;
+      card.innerHTML = `
+        ${p.image ? `<img class="card-img" src="${p.image}" alt="">` : `<div class="card-img placeholder">রোজনামচা</div>`}
+        <div class="card-body">
+          <span class="cat ${catClass(p.category)}">${p.category}</span>
+          <h3>${escapeHtml(p.title)}</h3>
+        </div>
+      `;
+      card.addEventListener('click', ()=>openDetail(p.id));
+      card.addEventListener('keydown', (e)=>{ if(e.key==='Enter') openDetail(p.id); });
+      feedEl.appendChild(card);
+    });
+    const loadMoreWrap = document.getElementById('load-more-wrap');
+    const pageInfoEl = document.getElementById('page-info');
+    const totalPages = Math.ceil(all.length / PAGE_SIZE);
+    const currentPage = Math.min(Math.ceil(visible.length / PAGE_SIZE), totalPages);
+    if(all.length > visible.length){
+      loadMoreWrap.style.display = 'block';
+      pageInfoEl.textContent = `পৃষ্ঠা ${currentPage} / ${totalPages}`;
+      document.getElementById('load-more-btn').textContent = 'আরও দেখুন ↓';
+    } else if(all.length > PAGE_SIZE){
+      loadMoreWrap.style.display = 'block';
+      pageInfoEl.textContent = `পৃষ্ঠা ${totalPages} / ${totalPages}`;
+      document.getElementById('load-more-btn').textContent = 'কম দেখান ↑';
+    } else {
+      loadMoreWrap.style.display = 'none';
+    }
+  }
+  document.getElementById('load-more-btn').addEventListener('click', ()=>{
+    const all = getFilteredPosts();
+    if(visibleCount < all.length){
+      visibleCount += PAGE_SIZE;
+    } else {
+      visibleCount = PAGE_SIZE;
+      document.getElementById('feed-section').scrollIntoView({behavior:'smooth'});
+    }
+    render();
+  });
+
+  function escapeHtml(s){
+    const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+  }
+
+  // ---- detail modal ----
+  function openDetail(id){
+    const p = posts.find(x=>x.id===id);
+    if(!p) return;
+    const modal = document.getElementById('detail-modal');
+    modal.innerHTML = `
+      ${p.image ? `<img class="detail-img" src="${p.image}" alt="">` : `<div class="detail-img placeholder">রোজনামচা</div>`}
+      <div class="detail-body">
+        <div class="detail-top">
+          <div>
+            <div class="detail-meta"><span class="cat ${catClass(p.category)}">${p.category}</span><span>${p.date}</span></div>
+            <h3>${escapeHtml(p.title)}</h3>
+          </div>
+          <div class="menu-wrap">
+            <button class="dots-btn" id="detail-dots" aria-haspopup="true">⋮</button>
+            <div class="dropdown" id="detail-dropdown">
+              <button data-act="edit">✏️ সম্পাদনা করুন</button>
+              <button data-act="share">🔗 লিংক কপি করুন</button>
+              <hr>
+              <button data-act="report">🚩 রিপোর্ট জানান</button>
+              <button data-act="delete" class="danger">🗑️ মুছে ফেলুন</button>
+            </div>
+          </div>
+        </div>
+        <p class="content">${escapeHtml(p.content)}</p>
+        <div class="detail-footer">
+          <button class="like-btn ${p.liked?'liked':''}" id="detail-like">❤ <span>${p.likes}</span></button>
+        </div>
+      </div>
+    `;
+    document.getElementById('detail-dots').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      document.getElementById('detail-dropdown').classList.toggle('open');
+    });
+    modal.querySelectorAll('.dropdown button').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const act = btn.dataset.act;
+        document.getElementById('detail-dropdown').classList.remove('open');
+        if(act==='edit'){ closeOverlay('detail-overlay'); startEdit(id); }
+        if(act==='share') shareLink(id);
+        if(act==='report'){ closeOverlay('detail-overlay'); openReport(id); }
+        if(act==='delete'){ closeOverlay('detail-overlay'); openDelete(id); }
+      });
+    });
+    document.getElementById('detail-like').addEventListener('click', ()=>{
+      p.liked = !p.liked;
+      p.likes += p.liked ? 1 : -1;
+      savePosts();
+      openDetail(id);
+      render();
+    });
+    openOverlay('detail-overlay');
+  }
+
+  function startEdit(id){
+    const p = posts.find(x=>x.id===id);
+    titleEl.value = p.title; contentEl.value = p.content; categoryEl.value = p.category;
+    uploadedImage = p.image;
+    if(p.image){ imgPreview.src = p.image; imgPreviewWrap.style.display='block'; } else { imgPreviewWrap.style.display='none'; }
+    editingId = id;
+    document.getElementById('publish-btn').textContent = 'আপডেট করুন';
+    document.getElementById('composer-title').textContent = 'পোস্ট সম্পাদনা করুন';
+    openOverlay('composer-overlay');
+  }
+
+  function shareLink(id){
+    const url = `${window.location.origin}${window.location.pathname}#post-${id}`;
+    navigator.clipboard.writeText(url).then(()=>showToast('লিংক কপি হয়েছে'))
+      .catch(()=>showToast(url));
+  }
+
+  function openReport(id){
+    pendingActionId = id;
+    document.getElementById('report-text').value = '';
+    openOverlay('report-overlay');
+  }
+  document.getElementById('report-send-btn').addEventListener('click', ()=>{
+    const p = posts.find(x=>x.id===pendingActionId);
+    const comment = document.getElementById('report-text').value.trim();
+    const subject = encodeURIComponent('রিপোর্ট: ' + (p ? p.title : ''));
+    const body = encodeURIComponent(
+      `পোস্টের শিরোনাম: ${p ? p.title : ''}\n\nমন্তব্য:\n${comment || '(কোনো মন্তব্য দেওয়া হয়নি)'}`
+    );
+    window.location.href = `mailto:mdjihadul466@gmail.com?subject=${subject}&body=${body}`;
+    closeOverlay('report-overlay');
+    showToast('মেইল অ্যাপ খোলা হচ্ছে...');
+  });
+
+  function openDelete(id){
+    pendingActionId = id;
+    document.getElementById('delete-confirm').value = '';
+    document.getElementById('delete-confirm-btn').disabled = true;
+    openOverlay('delete-overlay');
+  }
+  document.getElementById('delete-confirm').addEventListener('input', (e)=>{
+    const ok = e.target.value.trim() === DELETE_CODE;
+    document.getElementById('delete-confirm-btn').disabled = !ok;
+  });
+  document.getElementById('delete-confirm-btn').addEventListener('click', ()=>{
+    posts = posts.filter(x=>x.id!==pendingActionId);
+    savePosts();
+    closeOverlay('delete-overlay');
+    showToast('পোস্টটি মুছে ফেলা হয়েছে');
+    render();
+  });
+
+  function openOverlay(id){ document.getElementById(id).classList.add('open'); }
+  function closeOverlay(id){ document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('.overlay').forEach(ov=>{
+    ov.addEventListener('click', (e)=>{ if(e.target===ov) ov.classList.remove('open'); });
+  });
+  document.addEventListener('click', (e)=>{
+    document.querySelectorAll('.dropdown.open').forEach(dd=>{
+      if(!dd.closest('.menu-wrap').contains(e.target)) dd.classList.remove('open');
+    });
+    if(searchWrapEl.classList.contains('open') && !searchWrapEl.contains(e.target)){
+      closeSearchIfEmpty();
+    }
+  });
+
+  let toastTimer;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+  }
+
+  resetComposer();
+  render();
+</script>
+
+</body>
+</html>
